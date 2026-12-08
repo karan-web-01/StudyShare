@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyShare — B.Tech Academic & Resource Portal</title>
+  <meta name="description" content="Peer-to-peer B.Tech notes sharing, PYQ repository, SGPA/CGPA calculator, and exam study planner powered by LocalStorage." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Toggle Menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <a href="#dashboard" class="brand" data-nav="dashboard">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2.2">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">StudyShare</span>
+          <span class="brand-tag">B.Tech Academic Hub</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="topbar-search">
+      <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="globalSearchInput" placeholder="Quick search notes, subjects, topics, or PYQs..." autocomplete="off" />
+    </div>
+
+    <div class="topbar-actions">
+      <button id="quickUploadBtn" class="btn btn-primary btn-sm" data-nav="upload">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2.2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span>Upload Note</span>
+      </button>
+      <button id="themeToggleBtn" class="icon-btn" title="Switch Dark / Light Theme" aria-label="Toggle Theme">
+        <svg id="themeIconSun" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2" class="hidden">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="themeIconMoon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Workspace</div>
+        <a href="#dashboard" class="nav-item active" data-nav="dashboard">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="#explore" class="nav-item" data-nav="explore">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>Notes &amp; PYQs</span>
+          <span class="nav-badge" id="navNotesCount">0</span>
+        </a>
+        <a href="#upload" class="nav-item" data-nav="upload">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Upload Resource</span>
+        </a>
+        <a href="#bookmarks" class="nav-item" data-nav="bookmarks">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Saved Vault</span>
+          <span class="nav-badge" id="navSavedCount">0</span>
+        </a>
+
+        <div class="nav-section-label">Academic Tools</div>
+        <a href="#sgpa" class="nav-item" data-nav="sgpa">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="10" x2="8.01" y2="10"></line><line x1="12" y1="10" x2="12.01" y2="10"></line><line x1="16" y1="10" x2="16.01" y2="10"></line>
+            <line x1="8" y1="14" x2="8.01" y2="14"></line><line x1="12" y1="14" x2="12.01" y2="14"></line><line x1="16" y1="14" x2="16.01" y2="14"></line>
+            <line x1="8" y1="18" x2="16" y2="18"></line>
+          </svg>
+          <span>SGPA / CGPA Calc</span>
+        </a>
+        <a href="#planner" class="nav-item" data-nav="planner">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>Exam Planner</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="storage-card">
+          <div class="storage-header">
+            <span>LocalStorage Engine</span>
+            <span class="status-dot" title="Active & Persisting"></span>
+          </div>
+          <p class="storage-meta" id="storageUsageText">Checking storage...</p>
+          <div class="storage-actions">
+            <button id="exportDataBtn" class="btn btn-outline btn-xs">Export JSON</button>
+            <button id="resetDataBtn" class="btn btn-danger-ghost btn-xs">Reset</button>
+          </div>
+        </div>
+        <div class="credit-note">
+          B.Tech Academic Portal<br />
+          <span>Built by Karan Kumar</span>
+        </div>
+      </div>
+    </aside>
+
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+
+    <!-- Main Content Viewport -->
+    <main class="main-content">
+
+      <!-- ==================== SECTION 1: DASHBOARD ==================== -->
+      <section id="view-dashboard" class="view active">
+        <div class="hero-banner">
+          <div class="hero-content">
+            <span class="hero-pill">All-in-One B.Tech Academic Suite</span>
+            <h1>Your Engineering Knowledge Hub, <span class="gradient-text">All in One Place.</span></h1>
+            <p>Access curated B.Tech notes across branches, previous year question papers, calculate your SGPA/CGPA, and track exam deadlines — 100% client-side with instant offline persistence.</p>
+            <div class="hero-cta">
+              <button class="btn btn-primary" data-nav="explore">Explore Notes Library</button>
+              <button class="btn btn-secondary" data-nav="sgpa">Open SGPA Calculator</button>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="mini-terminal">
+              <div class="terminal-bar">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                <span class="terminal-title">studyshare.storage</span>
+              </div>
+              <div class="terminal-body" id="heroTerminalStats">
+                <div><span class="t-key">engine:</span> <span class="t-val">"Web LocalStorage API"</span></div>
+                <div><span class="t-key">status:</span> <span class="t-green">"ONLINE_PERSISTENT"</span></div>
+                <div><span class="t-key">resources:</span> <span class="t-num" id="termNotes">0</span></div>
+                <div><span class="t-key">saved_items:</span> <span class="t-num" id="termSaved">0</span></div>
+                <div><span class="t-key">cgpa_synced:</span> <span class="t-num" id="termCgpa">0.00</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon blue">
+              <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <span class="kpi-label">Total Resources</span>
+              <strong class="kpi-value" id="kpiTotalNotes">0</strong>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon purple">
+              <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <span class="kpi-label">Saved Bookmarks</span>
+              <strong class="kpi-value" id="kpiSavedNotes">0</strong>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon green">
+              <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <span class="kpi-label">Cumulative CGPA</span>
+              <strong class="kpi-value" id="kpiCgpa">--</strong>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon amber">
+              <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div class="kpi-info">
+              <span class="kpi-label">Pending Study Tasks</span>
+              <strong class="kpi-value" id="kpiTasks">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Split Grid -->
+        <div class="dashboard-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Resource Distribution by Semester</h2>
+                <p class="panel-sub">Live count across all B.Tech semesters</p>
+              </div>
+              <button class="btn btn-outline btn-xs" data-nav="upload">+ Add New</button>
+            </div>
+            <div id="semesterChart" class="bar-chart"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Upcoming Exam Countdowns</h2>
+                <p class="panel-sub">Tracked from your Exam Planner</p>
+              </div>
+              <button class="btn btn-outline btn-xs" data-nav="planner">Manage</button>
+            </div>
+            <div id="dashboardExamList" class="compact-list"></div>
+          </div>
+        </div>
+
+        <!-- Trending Resources -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Trending Study Materials</h2>
+              <p class="panel-sub">Most upvoted notes &amp; PYQ papers</p>
+            </div>
+            <button class="btn btn-outline btn-xs" data-nav="explore">View All &rarr;</button>
+          </div>
+          <div id="trendingGrid" class="notes-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 2: EXPLORE NOTES ==================== -->
+      <section id="view-explore" class="view">
+        <div class="section-header">
+          <div>
+            <h1>Notes &amp; PYQ Repository</h1>
+            <p class="section-sub">Filter B.Tech resources by branch, semester, resource type, or search by topic.</p>
+          </div>
+          <button class="btn btn-primary" data-nav="upload">+ Upload Resource</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group search-group">
+            <input type="text" id="exploreSearch" placeholder="Search title, subject, topic, or author..." />
+          </div>
+          <div class="filter-group">
+            <select id="filterBranch">
+              <option value="ALL">All Branches</option>
+              <option value="CSE">CSE</option>
+              <option value="IT">IT</option>
+              <option value="ECE">ECE</option>
+              <option value="EE">Electrical</option>
+              <option value="ME">Mechanical</option>
+              <option value="Civil">Civil</option>
+              <option value="Common">Common / 1st Yr</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <select id="filterSemester">
+              <option value="ALL">All Semesters</option>
+              <option value="Sem 1">Semester 1</option>
+              <option value="Sem 2">Semester 2</option>
+              <option value="Sem 3">Semester 3</option>
+              <option value="Sem 4">Semester 4</option>
+              <option value="Sem 5">Semester 5</option>
+              <option value="Sem 6">Semester 6</option>
+              <option value="Sem 7">Semester 7</option>
+              <option value="Sem 8">Semester 8</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <select id="filterType">
+              <option value="ALL">All Resource Types</option>
+              <option value="Notes">Lecture Notes</option>
+              <option value="PYQ Paper">PYQ Paper</option>
+              <option value="Lab Manual">Lab Manual</option>
+              <option value="Cheat Sheet">Cheat Sheet</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <select id="sortBy">
+              <option value="newest">Newest First</option>
+              <option value="popular">Most Upvoted</option>
+              <option value="az">Title (A - Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="results-meta">
+          <span id="exploreCountLabel">Showing 0 resources</span>
+          <button id="clearFiltersBtn" class="link-btn hidden">Clear Filters</button>
+        </div>
+
+        <div id="exploreGrid" class="notes-grid"></div>
+      </section>
+
+      <!-- ==================== SECTION 3: UPLOAD RESOURCE ==================== -->
+      <section id="view-upload" class="view">
+        <div class="section-header">
+          <div>
+            <h1>Upload Study Resource</h1>
+            <p class="section-sub">Contribute B.Tech notes, previous year papers, or lab manuals directly to your persistent browser library.</p>
+          </div>
+        </div>
+
+        <div class="upload-layout single-col">
+          <form id="uploadForm" class="panel form-card" novalidate>
+            <div class="form-grid">
+              <div class="form-field full">
+                <label for="upTitle">Resource Title <span class="req">*</span></label>
+                <input type="text" id="upTitle" placeholder="e.g., Data Structures Complete Unit 1-4 Notes" required />
+                <span class="field-error" id="errTitle"></span>
+              </div>
+
+              <div class="form-field">
+                <label for="upAuthor">Uploaded By <span class="req">*</span></label>
+                <input type="text" id="upAuthor" placeholder="e.g., Karan Kumar" required />
+                <span class="field-error" id="errAuthor"></span>
+              </div>
+
+              <div class="form-field">
+                <label for="upBranch">Branch</label>
+                <select id="upBranch">
+                  <option value="CSE">CSE</option>
+                  <option value="IT">IT</option>
+                  <option value="ECE">ECE</option>
+                  <option value="EE">Electrical</option>
+                  <option value="ME">Mechanical</option>
+                  <option value="Civil">Civil</option>
+                  <option value="Common">Common / 1st Yr</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="upSemester">Semester</label>
+                <select id="upSemester">
+                  <option value="Sem 1">Semester 1</option>
+                  <option value="Sem 2">Semester 2</option>
+                  <option value="Sem 3" selected>Semester 3</option>
+                  <option value="Sem 4">Semester 4</option>
+                  <option value="Sem 5">Semester 5</option>
+                  <option value="Sem 6">Semester 6</option>
+                  <option value="Sem 7">Semester 7</option>
+                  <option value="Sem 8">Semester 8</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="upType">Resource Type</label>
+                <select id="upType">
+                  <option value="Notes">Lecture Notes</option>
+                  <option value="PYQ Paper">PYQ Paper</option>
+                  <option value="Lab Manual">Lab Manual</option>
+                  <option value="Cheat Sheet">Cheat Sheet</option>
+                </select>
+              </div>
+
+              <div class="form-field full">
+                <label for="upTags">Topic Tags (comma separated)</label>
+                <input type="text" id="upTags" placeholder="e.g., Trees, Sorting, Viva" />
+              </div>
+
+              <div class="form-field full">
+                <label for="upFile">Attach File (Optional: .txt, .md, .pdf, .docx)</label>
+                <div class="file-dropzone" id="fileDropzone">
+                  <input type="file" id="upFile" accept=".txt,.md,.pdf,.doc,.docx" />
+                  <div class="dropzone-text" id="dropzoneLabel">
+                    <strong>Click to browse</strong> or drag a study file here<br />
+                    <span>Text/Markdown files auto-load into preview; PDF/DOCX metadata &amp; preview saved locally.</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-field full">
+                <label for="upContent">Key Summary / Study Content <span class="req">*</span></label>
+                <textarea id="upContent" rows="6" placeholder="Paste key formulas, definitions, unit breakdown, or full text notes so classmates can read directly in the preview modal..." required></textarea>
+                <span class="field-error" id="errContent"></span>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="reset" class="btn btn-outline">Clear Form</button>
+              <button type="submit" class="btn btn-primary">Publish to StudyShare</button>
+            </div>
+          </form>
+
+          <div class="panel">
+            <div class="panel-header compact">
+              <h3>Your Uploaded Resources (<span id="myUploadCount">0</span>)</h3>
+            </div>
+            <div id="myUploadsList" class="compact-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 4: BOOKMARKS VAULT ==================== -->
+      <section id="view-bookmarks" class="view">
+        <div class="section-header">
+          <div>
+            <h1>Saved Vault</h1>
+            <p class="section-sub">Your bookmarked notes and question papers for quick exam revision.</p>
+          </div>
+          <button class="btn btn-outline" data-nav="explore">Browse More Notes</button>
+        </div>
+        <div id="bookmarksGrid" class="notes-grid"></div>
+      </section>
+
+      <!-- ==================== SECTION 5: SGPA / CGPA CALCULATOR ==================== -->
+      <section id="view-sgpa" class="view">
+        <div class="section-header">
+          <div>
+            <h1>B.Tech SGPA &amp; CGPA Calculator</h1>
+            <p class="section-sub">Compute semester SGPA on the standard 10-point B.Tech CBCS grading scale and track cumulative CGPA.</p>
+          </div>
+          <div class="header-btns">
+            <button id="loadPresetSem3" class="btn btn-outline btn-sm">Load Sample Semester</button>
+            <button id="addSubjectRowBtn" class="btn btn-primary btn-sm">+ Add Subject</button>
+          </div>
+        </div>
+
+        <div class="sgpa-layout">
+          <div class="panel">
+            <div class="sgpa-meta-row">
+              <div class="form-field">
+                <label for="calcSemName">Semester Label</label>
+                <input type="text" id="calcSemName" value="Semester 3 (B.Tech)" />
+              </div>
+              <div class="grade-legend">
+                <span><strong>O</strong>=10</span>
+                <span><strong>A+</strong>=9</span>
+                <span><strong>A</strong>=8</span>
+                <span><strong>B+</strong>=7</span>
+                <span><strong>B</strong>=6</span>
+                <span><strong>C</strong>=5</span>
+                <span><strong>P</strong>=4</span>
+                <span><strong>F</strong>=0</span>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="calc-table">
+                <thead>
+                  <tr>
+                    <th>Subject Name</th>
+                    <th style="width:110px;">Credits</th>
+                    <th style="width:140px;">Grade</th>
+                    <th style="width:90px;">Points</th>
+                    <th style="width:55px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="sgpaTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="calc-footer-actions">
+              <button id="saveSemesterBtn" class="btn btn-primary">Save Semester to CGPA History</button>
+              <button id="resetCalcBtn" class="btn btn-outline">Reset Rows</button>
+            </div>
+          </div>
+
+          <!-- Live Result Gauge -->
+          <div class="sgpa-sidebar">
+            <div class="panel gauge-card">
+              <h3>Live SGPA Result</h3>
+              <div class="gauge-wrap">
+                <svg class="gauge-svg" viewBox="0 0 140 140">
+                  <circle class="gauge-bg" cx="70" cy="70" r="58"></circle>
+                  <circle id="sgpaRing" class="gauge-progress" cx="70" cy="70" r="58"></circle>
+                </svg>
+                <div class="gauge-center">
+                  <strong id="sgpaOutput">0.00</strong>
+                  <span>/ 10.00</span>
+                </div>
+              </div>
+              <div class="gauge-metrics">
+                <div><span>Total Credits</span><strong id="totalCreditsOut">0</strong></div>
+                <div><span>Est. Percentage</span><strong id="estPercentOut">0.0%</strong></div>
+              </div>
+              <div id="standingBadge" class="standing-badge">Enter grades to calculate</div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header compact">
+                <h3>CGPA History</h3>
+                <strong class="cgpa-pill" id="overallCgpaPill">CGPA: --</strong>
+              </div>
+              <div id="cgpaHistoryList" class="compact-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 6: EXAM PLANNER ==================== -->
+      <section id="view-planner" class="view">
+        <div class="section-header">
+          <div>
+            <h1>Exam Countdown &amp; Study Planner</h1>
+            <p class="section-sub">Track upcoming B.Tech semester exams and daily revision milestones.</p>
+          </div>
+        </div>
+
+        <div class="planner-grid">
+          <!-- Exam Countdown Panel -->
+          <div class="panel">
+            <h2>Upcoming Exams</h2>
+            <form id="examForm" class="inline-form">
+              <input type="text" id="examNameInput" placeholder="Subject (e.g., Engineering Mathematics III)" required />
+              <input type="date" id="examDateInput" required />
+              <button type="submit" class="btn btn-primary btn-sm">Add Exam</button>
+            </form>
+            <div id="examList" class="exam-list"></div>
+          </div>
+
+          <!-- Study Checklist Panel -->
+          <div class="panel">
+            <div class="panel-header compact">
+              <h2>Revision Checklist</h2>
+              <span class="progress-text" id="taskProgressLabel">0% Done</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="taskProgressBar" style="width: 0%;"></div>
+            </div>
+            <form id="taskForm" class="inline-form">
+              <input type="text" id="taskInput" placeholder="Add study task (e.g., Revise Trees & Graphs PYQs)" required />
+              <select id="taskPriority">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">Add</button>
+            </form>
+            <div id="taskList" class="task-list"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Note Preview Modal -->
+  <div id="noteModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div class="modal-badges" id="modalBadges"></div>
+          <h2 id="modalTitle">Resource Title</h2>
+          <p class="modal-meta" id="modalMeta"></p>
+        </div>
+        <button id="closeModalBtn" class="icon-btn" aria-label="Close Preview">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalAttachmentBox" class="attachment-banner hidden"></div>
+        <pre id="modalContent" class="note-reader"></pre>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <button id="modalLikeBtn" class="btn btn-outline btn-sm">Upvote (<span id="modalLikeCount">0</span>)</button>
+          <button id="modalBookmarkBtn" class="btn btn-outline btn-sm">Bookmark</button>
+        </div>
+        <div class="modal-footer-right">
+          <button id="modalPrintBtn" class="btn btn-outline btn-sm">Print / PDF</button>
+          <button id="modalDownloadBtn" class="btn btn-primary btn-sm">Download Note</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
