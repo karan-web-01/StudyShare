@@ -4,7 +4,7 @@
 - **Student:** Karan Kumar  
 - **University Roll No.:** 2547951  
 - **Course:** B.Tech in Computer Science and Engineering (Batch 2025–2029)  
-- **Mentor:** Manpreet Kaur  
+- **Mentor:** Class Incharge and faculties
 
 ## Key Features (Designed for All B.Tech Students)
 1. **Interactive Dashboard:** Real-time KPI cards, semester-wise resource bar chart, and live LocalStorage telemetry.
